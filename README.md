@@ -1,6 +1,8 @@
 # MOONLIT VORTEX RUN
 ### A Christmas Drone-Flight Arcade Experience
 
+![Moonlit Vortex Run — animated neon tunnel and drone hero](assets/moonlit-hero.svg)
+
 <p align="center">
   <strong>High-speed flight · Perspective tunnel · Winter arcade atmosphere</strong>
 </p>
@@ -55,6 +57,8 @@ The project follows five guiding objectives:
 3. **Perceived depth and velocity.** Perspective scaling, tunnel geometry, environmental motion, and a curved track create a roller-coaster-like visual impression.
 4. **Progression with a defined endpoint.** Flight intensity increases during a run, which culminates in a landing sequence rather than an indefinitely continuing session.
 5. **Accessible distribution.** The game uses a static web stack and can be hosted through GitHub Pages without a paid runtime or build service.
+
+![Animated flight tunnel section header](assets/moonlit-flight.svg)
 
 ## Gameplay Overview
 
@@ -113,6 +117,8 @@ The visual direction combines an illuminated tunnel, evergreen scenery, snowfall
 ### Audio feedback
 
 The game uses browser audio synthesis to provide event-driven sound effects, including startup and flight feedback, collectible cues, lane movement, collisions, gate passage, and landing. Actual playback behavior can vary by browser and device, particularly where audio must be initiated by a user gesture.
+
+![Animated engineering section header](assets/moonlit-engineering.svg)
 
 ## Technical Architecture
 
@@ -236,6 +242,8 @@ Until this configuration is completed and tested, the local leaderboard remains 
 - Local leaderboard persistence depends on browser storage being available.
 - Performance and audio behavior may differ across devices and browsers.
 - The visual tunnel is a Canvas-based perspective effect, not a full 3D simulation.
+
+![Animated landing and release section header](assets/moonlit-landing.svg)
 
 ## Project Scope and Future Development
 
