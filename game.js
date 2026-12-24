@@ -3,7 +3,7 @@
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
 const W=960,H=540,TAU=Math.PI*2,lanes=[260,480,700];
 const storage={get(k){try{return window.localStorage.getItem(k)}catch(e){return null}},set(k,v){try{window.localStorage.setItem(k,v)}catch(e){}}};
-let state="ready",last=0,t=0,landTimer=0,score=0,giftsCollected=0,best=Number(storage.get("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true;
+let state="ready",last=0,t=0,landTimer=0,score=0,giftsCollected=0,best=Number(storage.get("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true,scoreSaved=false;
 let player={x:480,y:414,tilt:0,inv:0};
 const stored=()=>{try{return JSON.parse(storage.get("moonlit-leaderboard")||"[]")}catch(e){return[]}};
 let leaderboard=stored();
@@ -27,11 +27,11 @@ function playFX(kind){if(!soundOn)return;
 function toast(s,color="#fff0a8"){toastText=s;$("toast").textContent=s;$("toast").style.color=color;$("toast").classList.add("show");toastTimer=.95}
 function burst(x,y,color,n=28){for(let i=0;i<n;i++){let a=rand(0,TAU),v=rand(80,340);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.35,.8),max:.8,r:rand(2,6),color})}}
 function reset(){score=0;giftsCollected=0;speed=1;spawn=.45;objects=[];gates=[];particles=[];flash=0;playerLane=1;player={x:480,y:414,tilt:0,inv:0};$("score").textContent="000000";$("gifts").textContent="0"}
-function start(){unlockAudio();playFX("start");name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");last=performance.now()}
-function finish(){if(state!=="playing")return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");playFX("landing")}
-$("start").addEventListener("click",start);$("again").addEventListener("click",start);
+function start(){unlockAudio();playFX("start");name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();scoreSaved=false;state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");$("stepName").classList.remove("hidden");$("stepFlight").classList.add("hidden");last=performance.now()}
+function finish(){if(state!=="playing"||scoreSaved)return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");playFX("landing")}
+$("nextStep").addEventListener("click",()=>{name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;$("stepName").classList.add("hidden");$("stepFlight").classList.remove("hidden")});$("backStep").addEventListener("click",()=>{$("stepFlight").classList.add("hidden");$("stepName").classList.remove("hidden")});$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{state="ready";reset();$("endPanel").classList.add("hidden");$("overlay").classList.remove("hidden");$("stepName").classList.remove("hidden");$("stepFlight").classList.add("hidden");$("playerName").value=name;$("rankMessage").textContent="READY FOR YOUR NEXT FLIGHT?";last=performance.now()});
 $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF";if(soundOn){unlockAudio();playFX("start")}});
-function saveScore(){let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);storage.set("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
+function saveScore(){if(scoreSaved)return;scoreSaved=true;let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);storage.set("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
 // Optional Supabase REST integration: configure these two values to enable a shared online leaderboard.
 const SUPABASE_URL="",SUPABASE_ANON_KEY="";
 async function submitOnline(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;try{await fetch(SUPABASE_URL+"/rest/v1/scores",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player_name:name,score:Math.floor(score)})});await loadOnline()}catch(e){$("rankMessage").textContent="LOCAL SCORE SAVED · ONLINE BOARD UNAVAILABLE"}}
@@ -56,7 +56,7 @@ if(t>95)finish();
 function tree(x,y,s,side){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#071b1c";ctx.fillRect(-5,0,10,42);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,-100+k*24);ctx.lineTo(-42+k*7,-25+k*24);ctx.lineTo(42-k*7,-25+k*24);ctx.closePath();ctx.fillStyle=["#0c4034","#10533e","#0a342e","#0b4738"][k];ctx.fill()}for(let k=0;k<5;k++){ctx.fillStyle=k%2?"#ffdb74":"#ff536e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.sin(t*2+k*5)*20,-70+k*18,3,0,TAU);ctx.fill()}ctx.restore()}
 
 function drawTunnel(){
-  const pulse=.7+.3*Math.sin(t*7),cx=480,cy=112;
+  const pulse=.7+.3*Math.sin(t*7),cx=480+Math.sin(t*.48)*64+Math.sin(t*1.13)*18,cy=112+Math.sin(t*.72)*9;
   // Tunnel shell: large receding neon frames make the route unmistakable.
   for(let i=8;i>=0;i--){
     const z=((i/9+t*speed*.20)%1),w=90+z*470,h=48+z*300,y=cy+z*405;
@@ -86,7 +86,7 @@ function drawMoonSnow(){
 }
 function drawRoadAndElves(){
   // A snow-dusted three-lane road converges at the horizon like a coaster track.
-  const vanishX=480,vanishY=145;
+  const vanishX=480+Math.sin(t*.48)*64+Math.sin(t*1.13)*18,vanishY=145+Math.sin(t*.72)*9;
   ctx.save();
   const road=ctx.createLinearGradient(0,vanishY,0,H);road.addColorStop(0,"#172d43");road.addColorStop(.45,"#14283c");road.addColorStop(1,"#26384a");
   ctx.fillStyle=road;ctx.beginPath();ctx.moveTo(466,vanishY);ctx.lineTo(494,vanishY);ctx.lineTo(900,H);ctx.lineTo(60,H);ctx.closePath();ctx.fill();
@@ -95,6 +95,8 @@ function drawRoadAndElves(){
     ctx.strokeStyle="#ff6fc2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(vanishX+side*18,vanishY+3);ctx.lineTo(vanishX+side*450,H);ctx.stroke()}
   ctx.shadowBlur=0;ctx.globalAlpha=.7;
   for(let lane=1;lane<=2;lane++){const x=vanishX+(lane-1)*2;ctx.strokeStyle="#d8f7ff";ctx.lineWidth=2;ctx.setLineDash([18,22]);ctx.lineDashOffset=-(t*95);ctx.beginPath();ctx.moveTo(x,vanishY);ctx.lineTo(x+(lane===1?-110:110),H);ctx.stroke()}ctx.setLineDash([]);
+  // Perspective waypoints: glowing rings and directional chevrons mark the coaster route.
+  for(let i=0;i<5;i++){const z=((i/5+t*speed*.19)%1),y=vanishY+z*z*385,spread=18+z*245,rx=18+z*170,ry=7+z*35;ctx.save();ctx.translate(vanishX+Math.sin(t*.48+i*.8)*z*45,y);ctx.scale(1,ry/rx);ctx.strokeStyle=i%2?"#ff79d0":"#76f8ff";ctx.globalAlpha=.32+z*.55;ctx.lineWidth=2+z*4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.beginPath();ctx.ellipse(0,0,rx,rx,0,0,TAU);ctx.stroke();ctx.restore();if(i===2&&z>.22&&z<.82){ctx.save();ctx.globalAlpha=.7;ctx.fillStyle="#fff0ad";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText("WAYPOINT 0"+(i+1),vanishX,y-ry-12);ctx.restore()}}
   // Moving roadside lamps establish depth and roller-coaster speed.
   for(let i=0;i<11;i++){const z=((i/11+t*speed*.24)%1),y=vanishY+z*z*400,spread=18+z*430,sz=2+z*5;
     for(const side of [-1,1]){const x=vanishX+side*spread;ctx.fillStyle=i%2?"#8ef7ff":"#ffe4a0";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10+z*15;ctx.beginPath();ctx.arc(x,y,sz,0,TAU);ctx.fill();ctx.fillStyle="#d8efff";ctx.fillRect(x-1,y+sz,2,18*z)}}
