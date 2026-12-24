@@ -39,5 +39,8 @@ Static HTML/CSS/JavaScript; no build step, package installation, or paid assets.
 ## Technology
 HTML5 Canvas 2D, vanilla JavaScript, Web Audio, localStorage, optional Supabase REST integration.
 
-## License
-MIT.
+## Copyright and permissions
+
+Copyright (c) 2026 Umar Tabbsum. All rights reserved. Moonlit Vortex Run and its original code, game logic, artwork/graphics, visual design, text, audio synthesis, and branding are proprietary. No permission is granted to copy, modify, redistribute, sell, or create derivative works without prior written permission, except where applicable law permits. See [`LICENSE`](LICENSE).
+
+Copyright protection generally exists automatically for original work once fixed in a tangible form. The repository notice documents the claim; it is not a substitute for registration. U.S. Copyright Office registration is a separate process and can provide important enforcement benefits.
