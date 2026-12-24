@@ -81,7 +81,8 @@ function drawLanding(){
   ctx.textAlign="center";ctx.fillStyle="#ffe5a6";ctx.font="bold 23px monospace";ctx.shadowColor="#ffcf70";ctx.shadowBlur=18;ctx.fillText(p<1?"RETURNING TO THE NORTH POLE":"SAFE LANDING",480,42);ctx.shadowBlur=0;
   if(p>=1){ctx.fillStyle="#eafff7";ctx.font="bold 14px monospace";ctx.fillText("MERRY CHRISTMAS",480,75)}
 }
-\nfunction draw(){
+
+function draw(){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#020615");sky.addColorStop(.55,"#07152d");sky.addColorStop(1,"#090d20");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // arcade starfield and tunnel entry glow
   for(let i=0;i<90;i++){const x=(i*137)%W,y=(i*83+t*speed*38)%H;ctx.fillStyle=i%3?"#9bdfff":"#ffe9a8";ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,1.5,1.5)}ctx.globalAlpha=1;
