@@ -9,14 +9,28 @@ const stored=()=>{try{return JSON.parse(storage.get("moonlit-leaderboard")||"[]"
 let leaderboard=stored();
 $("best").textContent=String(best).padStart(6,"0");
 function rand(a,b){return a+Math.random()*(b-a)}
-function beep(f=700,d=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function unlockAudio(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==="suspended")audio.resume()}catch(e){}}
+function tone(freq,dur=.1,wave="sine",vol=.045,delay=0){if(!soundOn)return;try{unlockAudio();if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime+delay;o.type=wave;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+dur+.02)}catch(e){}}
+function noise(dur=.18,vol=.035,filter=1100){if(!soundOn)return;try{unlockAudio();if(!audio)return;const n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=buf;f.type="lowpass";f.frequency.value=filter;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);src.connect(f);f.connect(g);g.connect(audio.destination);src.start();src.stop(audio.currentTime+dur)}catch(e){}}
+function beep(f=700,d=.08){tone(f,d,"sine",.04)}
+function playFX(kind){if(!soundOn)return;
+ if(kind==="start"){tone(440,.12,"triangle");tone(660,.16,"triangle",.045,.12);tone(880,.2,"sine",.04,.25);noise(.22,.018,1800)}
+ else if(kind==="lane"){tone(520,.055,"sawtooth",.018);tone(760,.075,"sine",.025,.035);noise(.09,.018,2400)}
+ else if(kind==="green"){tone(784,.13,"sine",.045);tone(988,.16,"sine",.045,.09);tone(1318,.22,"triangle",.05,.18);tone(1568,.24,"sine",.025,.3);noise(.2,.025,3200)}
+ else if(kind==="gold"){tone(659,.13,"sine",.04);tone(880,.18,"triangle",.045,.1);tone(1175,.2,"sine",.03,.2)}
+ else if(kind==="bad"){tone(190,.22,"sawtooth",.05);tone(125,.28,"square",.035,.08);noise(.22,.045,650)}
+ else if(kind==="gate"){tone(620,.08,"triangle",.035);tone(920,.13,"sine",.03,.08)}
+ else if(kind==="impact"){noise(.32,.07,520);tone(95,.24,"sawtooth",.045);tone(65,.28,"square",.025,.06)}
+ else if(kind==="landing"){tone(523,.2,"sine",.04);tone(659,.2,"sine",.04,.18);tone(784,.3,"triangle",.045,.36);tone(1047,.45,"sine",.035,.58);noise(.35,.018,1500)}
+ else if(kind==="splash"){noise(.24,.045,1250);tone(440,.09,"sine",.025);tone(660,.13,"sine",.025,.07)}
+}
 function toast(s,color="#fff0a8"){toastText=s;$("toast").textContent=s;$("toast").style.color=color;$("toast").classList.add("show");toastTimer=.95}
 function burst(x,y,color,n=28){for(let i=0;i<n;i++){let a=rand(0,TAU),v=rand(80,340);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.35,.8),max:.8,r:rand(2,6),color})}}
 function reset(){score=0;giftsCollected=0;speed=1;spawn=.45;objects=[];gates=[];particles=[];flash=0;playerLane=1;player={x:480,y:414,tilt:0,inv:0};$("score").textContent="000000";$("gifts").textContent="0"}
-function start(){name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");last=performance.now();beep(620,.08)}
-function finish(){if(state!=="playing")return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");beep(520,.18)}
+function start(){unlockAudio();playFX("start");name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");last=performance.now()}
+function finish(){if(state!=="playing")return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");playFX("landing")}
 $("start").addEventListener("click",start);$("again").addEventListener("click",start);
-$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF"});
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF";if(soundOn){unlockAudio();playFX("start")}});
 function saveScore(){let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);storage.set("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
 // Optional Supabase REST integration: configure these two values to enable a shared online leaderboard.
 const SUPABASE_URL="",SUPABASE_ANON_KEY="";
@@ -24,16 +38,16 @@ async function submitOnline(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;try{aw
 async function loadOnline(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;try{let r=await fetch(SUPABASE_URL+"/rest/v1/scores?select=player_name,score,created_at&order=score.desc&limit=10",{headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}});if(!r.ok)throw Error();let data=await r.json();leaderboard=data.map(x=>({name:x.player_name,score:x.score}));renderBoard()}catch(e){}}
 function renderBoard(){let list=$("leaderboard");list.innerHTML="";(leaderboard.length?leaderboard:[{name:"No scores yet",score:"—"}]).slice(0,10).forEach((r,i)=>{let li=document.createElement("li"),n=document.createElement("span"),s=document.createElement("b");n.textContent=(i+1)+". "+r.name;s.textContent=typeof r.score==="number"?r.score.toLocaleString():r.score;li.append(n,s);list.append(li)})}
 $("showBoard").addEventListener("click",()=>{$("boardPanel").classList.toggle("hidden");loadOnline()});renderBoard();
-function shiftLane(){if(state!=="playing")return;playerLane=(playerLane+1)%3;beep(430,.035)}
+function shiftLane(){if(state!=="playing")return;playerLane=(playerLane+1)%3;playFX("lane")}
 canvas.addEventListener("pointerdown",e=>{e.preventDefault();if(state==="playing")shiftLane()},{passive:false});
 $("dodge").addEventListener("pointerdown",e=>{e.preventDefault();shiftLane()});
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," ","a","d"].includes(e.key))e.preventDefault();if(state==="playing"&&(e.key==="ArrowLeft"||e.key==="a"))playerLane=(playerLane+2)%3;else if(state==="playing"&&(e.key==="ArrowRight"||e.key==="d"||e.key===" "))shiftLane();else if(state!=="playing"&&e.key==="Enter")start()});
 function spawnThing(){let lane=Math.floor(rand(0,3)),kind=Math.random()<.22?"bad":Math.random()<.55?"green":"gold";objects.push({lane,y:-45,kind,rot:rand(0,TAU),hit:false})}
 function update(dt){t+=dt;for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=140*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);if(flash>0)flash-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("toast").classList.remove("show")}
-if(state==="landing"){landTimer+=dt;if(landTimer>=5.8){state="over";$("endPanel").classList.remove("hidden");saveScore();beep(140,.22)}return}if(state!=="playing")return;speed=Math.min(2.9,1+t*.018);score+=dt*14*speed;player.x+=(lanes[playerLane]-player.x)*Math.min(1,dt*13);player.tilt+=(Math.sign(lanes[playerLane]-player.x)*.22-player.tilt)*Math.min(1,dt*8);player.inv=Math.max(0,player.inv-dt);
+if(state==="landing"){landTimer+=dt;if(landTimer>=5.8){state="over";$("endPanel").classList.remove("hidden");saveScore();playFX("landing")}return}if(state!=="playing")return;speed=Math.min(2.9,1+t*.018);score+=dt*14*speed;player.x+=(lanes[playerLane]-player.x)*Math.min(1,dt*13);player.tilt+=(Math.sign(lanes[playerLane]-player.x)*.22-player.tilt)*Math.min(1,dt*8);player.inv=Math.max(0,player.inv-dt);
 spawn-=dt*speed;if(spawn<=0){spawnThing();if(Math.random()<.68){let lane=Math.floor(rand(0,3));gates.push({lane,y:-130,opening:Math.floor(rand(0,3)),hit:false})}spawn=rand(.58,.9)}
-for(let o of objects){o.y+=330*speed*dt;o.rot+=dt*2;if(!o.hit&&o.y>player.y-24&&o.y<player.y+24&&o.lane===playerLane){o.hit=true;if(o.kind==="green"){giftsCollected++;score+=500;burst(lanes[o.lane],player.y,"#51ff9a",34);toast("+500  PERFECT GIFT","#65ffab");beep(980,.12)}else if(o.kind==="gold"){giftsCollected++;score+=200;burst(lanes[o.lane],player.y,"#ffd45e",24);toast("+200  GOLDEN GIFT","#ffe08a");beep(780,.1)}else{score=Math.max(0,score-200);flash=.22;burst(lanes[o.lane],player.y,"#ff465f",32);toast("−200  CURSED PRESENT","#ff6877");beep(160,.18)}}}
-for(let g of gates){g.y+=310*speed*dt;if(!g.hit&&g.y>player.y-18&&g.y<player.y+18){g.hit=true;if(playerLane!==g.opening){score=Math.max(0,score-200);flash=.28;burst(player.x,player.y,"#ff4058",30);toast("−200  FENCE HIT","#ff6978");beep(130,.2)}else{score+=100;burst(player.x,player.y,"#7df6ff",12);toast("CLEAN GATE +100","#a8faff")}}}
+for(let o of objects){o.y+=330*speed*dt;o.rot+=dt*2;if(!o.hit&&o.y>player.y-24&&o.y<player.y+24&&o.lane===playerLane){o.hit=true;if(o.kind==="green"){giftsCollected++;score+=500;burst(lanes[o.lane],player.y,"#51ff9a",34);toast("+500  PERFECT GIFT","#65ffab");playFX("green")}else if(o.kind==="gold"){giftsCollected++;score+=200;burst(lanes[o.lane],player.y,"#ffd45e",24);toast("+200  GOLDEN GIFT","#ffe08a");playFX("gold")}else{score=Math.max(0,score-200);flash=.22;burst(lanes[o.lane],player.y,"#ff465f",32);toast("−200  CURSED PRESENT","#ff6877");playFX("bad")}}}
+for(let g of gates){g.y+=310*speed*dt;if(!g.hit&&g.y>player.y-18&&g.y<player.y+18){g.hit=true;if(playerLane!==g.opening){score=Math.max(0,score-200);flash=.28;burst(player.x,player.y,"#ff4058",30);toast("−200  FENCE HIT","#ff6978");playFX("impact")}else{score+=100;burst(player.x,player.y,"#7df6ff",12);toast("CLEAN GATE +100","#a8faff");playFX("gate")}}}
 objects=objects.filter(o=>!o.hit&&o.y<H+60);gates=gates.filter(g=>g.y<H+160);
 $("score").textContent=String(Math.floor(score)).padStart(6,"0");$("gifts").textContent=String(giftsCollected);
 if(score>best){best=Math.floor(score);storage.set("moonlit-best",best);$("best").textContent=String(best).padStart(6,"0")}
