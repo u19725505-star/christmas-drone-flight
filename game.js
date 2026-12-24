@@ -2,7 +2,7 @@
 "use strict";
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
 const W=960,H=540,TAU=Math.PI*2,lanes=[260,480,700];
-let state="ready",last=0,t=0,score=0,best=Number(localStorage.getItem("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true;
+let state="ready",last=0,t=0,score=0,giftsCollected=0,best=Number(localStorage.getItem("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true;
 let player={x:480,y:414,tilt:0,inv:0};
 const stored=()=>{try{return JSON.parse(localStorage.getItem("moonlit-leaderboard")||"[]")}catch(e){return[]}};
 let leaderboard=stored();
@@ -11,7 +11,7 @@ function rand(a,b){return a+Math.random()*(b-a)}
 function beep(f=700,d=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function toast(s,color="#fff0a8"){toastText=s;$("toast").textContent=s;$("toast").style.color=color;$("toast").classList.add("show");toastTimer=.95}
 function burst(x,y,color,n=28){for(let i=0;i<n;i++){let a=rand(0,TAU),v=rand(80,340);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.35,.8),max:.8,r:rand(2,6),color})}}
-function reset(){score=0;speed=1;spawn=.45;objects=[];gates=[];particles=[];flash=0;playerLane=1;player={x:480,y:414,tilt:0,inv:0};$("score").textContent="000000";$("gifts").textContent="0"}
+function reset(){score=0;giftsCollected=0;speed=1;spawn=.45;objects=[];gates=[];particles=[];flash=0;playerLane=1;player={x:480,y:414,tilt:0,inv:0};$("score").textContent="000000";$("gifts").textContent="0"}
 function start(){name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");last=performance.now();beep(620,.08)}
 function finish(){state="over";$("finalScore").textContent=Math.floor(score).toLocaleString();$("endPanel").classList.remove("hidden");saveScore();beep(140,.22)}
 $("start").addEventListener("click",start);$("again").addEventListener("click",start);
@@ -31,12 +31,12 @@ function spawnThing(){let lane=Math.floor(rand(0,3)),kind=Math.random()<.22?"bad
 function update(dt){t+=dt;for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=140*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);if(flash>0)flash-=dt;if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$("toast").classList.remove("show")}
 if(state!=="playing")return;speed=Math.min(2.9,1+t*.018);score+=dt*14*speed;player.x+=(lanes[playerLane]-player.x)*Math.min(1,dt*13);player.tilt+=(Math.sign(lanes[playerLane]-player.x)*.22-player.tilt)*Math.min(1,dt*8);player.inv=Math.max(0,player.inv-dt);
 spawn-=dt*speed;if(spawn<=0){spawnThing();if(Math.random()<.68){let lane=Math.floor(rand(0,3));gates.push({lane,y:-130,opening:Math.floor(rand(0,3)),hit:false})}spawn=rand(.58,.9)}
-for(let o of objects){o.y+=330*speed*dt;o.rot+=dt*2;if(!o.hit&&o.y>player.y-24&&o.y<player.y+24&&o.lane===playerLane){o.hit=true;if(o.kind==="green"){score+=500;burst(lanes[o.lane],player.y,"#51ff9a",34);toast("+500  PERFECT GIFT","#65ffab");beep(980,.12)}else if(o.kind==="gold"){score+=200;burst(lanes[o.lane],player.y,"#ffd45e",24);toast("+200  GOLDEN GIFT","#ffe08a");beep(780,.1)}else{score=Math.max(0,score-200);flash=.22;burst(lanes[o.lane],player.y,"#ff465f",32);toast("−200  CURSED PRESENT","#ff6877");beep(160,.18)}}}
+for(let o of objects){o.y+=330*speed*dt;o.rot+=dt*2;if(!o.hit&&o.y>player.y-24&&o.y<player.y+24&&o.lane===playerLane){o.hit=true;if(o.kind==="green"){giftsCollected++;score+=500;burst(lanes[o.lane],player.y,"#51ff9a",34);toast("+500  PERFECT GIFT","#65ffab");beep(980,.12)}else if(o.kind==="gold"){giftsCollected++;score+=200;burst(lanes[o.lane],player.y,"#ffd45e",24);toast("+200  GOLDEN GIFT","#ffe08a");beep(780,.1)}else{score=Math.max(0,score-200);flash=.22;burst(lanes[o.lane],player.y,"#ff465f",32);toast("−200  CURSED PRESENT","#ff6877");beep(160,.18)}}}
 for(let g of gates){g.y+=310*speed*dt;if(!g.hit&&g.y>player.y-18&&g.y<player.y+18){g.hit=true;if(playerLane!==g.opening){score=Math.max(0,score-200);flash=.28;burst(player.x,player.y,"#ff4058",30);toast("−200  FENCE HIT","#ff6978");beep(130,.2)}else{score+=100;burst(player.x,player.y,"#7df6ff",12);toast("CLEAN GATE +100","#a8faff")}}}
 objects=objects.filter(o=>!o.hit&&o.y<H+60);gates=gates.filter(g=>g.y<H+160);
-$("score").textContent=String(Math.floor(score)).padStart(6,"0");$("gifts").textContent=String(objects.filter(o=>o.kind!=="bad").length);
+$("score").textContent=String(Math.floor(score)).padStart(6,"0");$("gifts").textContent=String(giftsCollected);
 if(score>best){best=Math.floor(score);localStorage.setItem("moonlit-best",best);$("best").textContent=String(best).padStart(6,"0")}
-if(t>95||Math.random()<0)finish();
+if(t>95)finish();
 }
 function tree(x,y,s,side){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#071b1c";ctx.fillRect(-5,0,10,42);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,-100+k*24);ctx.lineTo(-42+k*7,-25+k*24);ctx.lineTo(42-k*7,-25+k*24);ctx.closePath();ctx.fillStyle=["#0c4034","#10533e","#0a342e","#0b4738"][k];ctx.fill()}for(let k=0;k<5;k++){ctx.fillStyle=k%2?"#ffdb74":"#ff536e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.sin(t*2+k*5)*20,-70+k*18,3,0,TAU);ctx.fill()}ctx.restore()}
 function draw(){let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#061126");sky.addColorStop(1,"#173b4d");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
