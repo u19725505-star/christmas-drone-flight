@@ -2,9 +2,10 @@
 "use strict";
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
 const W=960,H=540,TAU=Math.PI*2,lanes=[260,480,700];
-let state="ready",last=0,t=0,landTimer=0,score=0,giftsCollected=0,best=Number(localStorage.getItem("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true;
+const storage={get(k){try{return window.localStorage.getItem(k)}catch(e){return null}},set(k,v){try{window.localStorage.setItem(k,v)}catch(e){}}};
+let state="ready",last=0,t=0,landTimer=0,score=0,giftsCollected=0,best=Number(storage.get("moonlit-best")||0),playerLane=1,speed=1,spawn=0,objects=[],gates=[],particles=[],flash=0,toastTimer=0,toastText="",name="Pilot",audio=null,soundOn=true;
 let player={x:480,y:414,tilt:0,inv:0};
-const stored=()=>{try{return JSON.parse(localStorage.getItem("moonlit-leaderboard")||"[]")}catch(e){return[]}};
+const stored=()=>{try{return JSON.parse(storage.get("moonlit-leaderboard")||"[]")}catch(e){return[]}};
 let leaderboard=stored();
 $("best").textContent=String(best).padStart(6,"0");
 function rand(a,b){return a+Math.random()*(b-a)}
@@ -16,7 +17,7 @@ function start(){name=($("playerName").value.trim()||"Pilot").slice(0,16);$("pla
 function finish(){if(state!=="playing")return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");beep(520,.18)}
 $("start").addEventListener("click",start);$("again").addEventListener("click",start);
 $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF"});
-function saveScore(){let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);localStorage.setItem("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
+function saveScore(){let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);storage.set("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
 // Optional Supabase REST integration: configure these two values to enable a shared online leaderboard.
 const SUPABASE_URL="",SUPABASE_ANON_KEY="";
 async function submitOnline(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;try{await fetch(SUPABASE_URL+"/rest/v1/scores",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player_name:name,score:Math.floor(score)})});await loadOnline()}catch(e){$("rankMessage").textContent="LOCAL SCORE SAVED · ONLINE BOARD UNAVAILABLE"}}
@@ -35,7 +36,7 @@ for(let o of objects){o.y+=330*speed*dt;o.rot+=dt*2;if(!o.hit&&o.y>player.y-24&&
 for(let g of gates){g.y+=310*speed*dt;if(!g.hit&&g.y>player.y-18&&g.y<player.y+18){g.hit=true;if(playerLane!==g.opening){score=Math.max(0,score-200);flash=.28;burst(player.x,player.y,"#ff4058",30);toast("−200  FENCE HIT","#ff6978");beep(130,.2)}else{score+=100;burst(player.x,player.y,"#7df6ff",12);toast("CLEAN GATE +100","#a8faff")}}}
 objects=objects.filter(o=>!o.hit&&o.y<H+60);gates=gates.filter(g=>g.y<H+160);
 $("score").textContent=String(Math.floor(score)).padStart(6,"0");$("gifts").textContent=String(giftsCollected);
-if(score>best){best=Math.floor(score);localStorage.setItem("moonlit-best",best);$("best").textContent=String(best).padStart(6,"0")}
+if(score>best){best=Math.floor(score);storage.set("moonlit-best",best);$("best").textContent=String(best).padStart(6,"0")}
 if(t>95)finish();
 }
 function tree(x,y,s,side){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#071b1c";ctx.fillRect(-5,0,10,42);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,-100+k*24);ctx.lineTo(-42+k*7,-25+k*24);ctx.lineTo(42-k*7,-25+k*24);ctx.closePath();ctx.fillStyle=["#0c4034","#10533e","#0a342e","#0b4738"][k];ctx.fill()}for(let k=0;k<5;k++){ctx.fillStyle=k%2?"#ffdb74":"#ff536e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.sin(t*2+k*5)*20,-70+k*18,3,0,TAU);ctx.fill()}ctx.restore()}
