@@ -41,23 +41,22 @@ if(t>95)finish();
 function tree(x,y,s,side){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#071b1c";ctx.fillRect(-5,0,10,42);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,-100+k*24);ctx.lineTo(-42+k*7,-25+k*24);ctx.lineTo(42-k*7,-25+k*24);ctx.closePath();ctx.fillStyle=["#0c4034","#10533e","#0a342e","#0b4738"][k];ctx.fill()}for(let k=0;k<5;k++){ctx.fillStyle=k%2?"#ffdb74":"#ff536e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.sin(t*2+k*5)*20,-70+k*18,3,0,TAU);ctx.fill()}ctx.restore()}
 
 function drawTunnel(){
-  const pulse=.72+.28*Math.sin(t*5),vanX=480,vanY=118;
-  for(let i=0;i<7;i++){
-    const z=((i/7+t*speed*.22)%1),scale=.12+z*1.28,w=105*scale,h=76*scale,y=vanY+z*390;
-    ctx.save();ctx.translate(vanX,y);ctx.shadowBlur=18+10*pulse;
-    ctx.shadowColor=i%2?"#42eaff":"#ff4fa3";
-    ctx.strokeStyle=i%2?"rgba(80,235,255,"+(.35+.5*pulse)+")":"rgba(255,86,174,"+(.3+.5*pulse)+")";
-    ctx.lineWidth=3+scale*2;ctx.beginPath();ctx.moveTo(-w,-h*.2);
-    ctx.quadraticCurveTo(-w,-h,w*.0,-h);ctx.quadraticCurveTo(w,-h,w,h*.2);
-    ctx.lineTo(w,h*.68);ctx.quadraticCurveTo(0,h*1.05,-w,h*.68);ctx.closePath();ctx.stroke();
-    for(let k=0;k<18;k++){const a=k/18*TAU-Math.PI/2;
-      ctx.fillStyle=k%3===0?"#fff2ad":i%2?"#57f3ff":"#ff79c6";
-      ctx.shadowBlur=15;ctx.beginPath();ctx.arc(Math.cos(a)*w,Math.sin(a)*h*.78,Math.max(1.5,2.3*scale),0,TAU);ctx.fill()}
+  const pulse=.7+.3*Math.sin(t*7),cx=480,cy=112;
+  // Tunnel shell: large receding neon frames make the route unmistakable.
+  for(let i=8;i>=0;i--){
+    const z=((i/9+t*speed*.20)%1),w=90+z*470,h=48+z*300,y=cy+z*405;
+    ctx.save();ctx.lineJoin="round";ctx.shadowBlur=22;ctx.shadowColor=i%2?"#20eaff":"#ff3e9d";
+    ctx.strokeStyle=i%2?"rgba(50,238,255,"+(.35+.55*pulse)+")":"rgba(255,65,160,"+(.35+.5*pulse)+")";
+    ctx.lineWidth=2+z*5;ctx.beginPath();ctx.moveTo(cx-w,y-h*.36);ctx.lineTo(cx-w,y+h*.55);ctx.quadraticCurveTo(cx,y+h*1.04,cx+w,y+h*.55);ctx.lineTo(cx+w,y-h*.36);ctx.quadraticCurveTo(cx,y-h*.9,cx-w,y-h*.36);ctx.stroke();
+    // Repeating bright LED bulbs around every tunnel rib.
+    for(let k=0;k<28;k++){const a=k/28*TAU;const px=cx+Math.cos(a)*w,py=y+Math.sin(a)*h*.72;
+      ctx.fillStyle=k%4===0?"#fff5bd":i%2?"#48f3ff":"#ff62bc";ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px,py,1.5+z*2.2,0,TAU);ctx.fill()}
     ctx.restore();
   }
-  for(const side of [-1,1]){ctx.save();ctx.strokeStyle=side<0?"#48efff":"#ff70c7";ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=20;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(480+side*18,124);ctx.lineTo(480+side*420,540);ctx.stroke();ctx.restore()}
+  // Three lane guides and fast-moving floor chevrons.
+  for(let lane=0;lane<3;lane++){const x=lanes[lane];ctx.save();ctx.strokeStyle=lane===1?"#fff0a0":"#45eaff";ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(480+(x-480)*.06,125);ctx.lineTo(x+(x-480)*.28,540);ctx.stroke();ctx.restore()}
+  for(let i=0;i<15;i++){const z=((i/15+t*speed*.62)%1),y=130+z*390,w=25+z*260;ctx.save();ctx.globalAlpha=.18+z*.5;ctx.strokeStyle=i%2?"#ff6ac3":"#65f5ff";ctx.lineWidth=2+z*2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(480-w,y);ctx.lineTo(480,y+12+z*18);ctx.lineTo(480+w,y);ctx.stroke();ctx.restore()}
 }
-
 function drawLanding(){
   const p=Math.min(1,landTimer/5.8),ease=p*p*(3-2*p);
   ctx.fillStyle="#071326";ctx.fillRect(0,0,W,H);
@@ -82,20 +81,28 @@ function drawLanding(){
   ctx.textAlign="center";ctx.fillStyle="#ffe5a6";ctx.font="bold 23px monospace";ctx.shadowColor="#ffcf70";ctx.shadowBlur=18;ctx.fillText(p<1?"RETURNING TO THE NORTH POLE":"SAFE LANDING",480,42);ctx.shadowBlur=0;
   if(p>=1){ctx.fillStyle="#eafff7";ctx.font="bold 14px monospace";ctx.fillText("MERRY CHRISTMAS",480,75)}
 }
-\nfunction draw(){let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#061126");sky.addColorStop(1,"#173b4d");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-let glow=ctx.createRadialGradient(480,100,10,480,100,380);glow.addColorStop(0,"#fff0bf35");glow.addColorStop(1,"#fff0bf00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-// speed lines
-ctx.strokeStyle="#d8f6ff";ctx.globalAlpha=.17;for(let i=0;i<34;i++){let x=(i*91+t*speed*95)%W,y=(i*137+t*speed*260)%H;ctx.lineWidth=i%4===0?2:1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+35+speed*14);ctx.stroke()}ctx.globalAlpha=1;
-// vanishing point and lane rails
-let horizon=125;ctx.fillStyle="#061c24";ctx.beginPath();ctx.moveTo(330,horizon);ctx.lineTo(630,horizon);ctx.lineTo(960,H);ctx.lineTo(0,H);ctx.fill();
-ctx.strokeStyle="#6bd9cc";ctx.globalAlpha=.28;ctx.lineWidth=3;for(let x of [0,320,640,960]){ctx.beginPath();ctx.moveTo(480+(x-480)*.02,horizon);ctx.lineTo(x,H);ctx.stroke()}ctx.globalAlpha=1;
-drawTunnel();\nfor(let i=0;i<18;i++){let z=((i*83+t*speed*155)%620)/620,y=horizon+z*z*430,s=.13+z*1.25;let spread=90+z*540;tree(480-spread,y,s,-1);tree(480+spread,y,s,1)}
-// gates
-for(let g of gates){let z=Math.max(.08,Math.min(1.1,(g.y+130)/670)),y=horizon+z*420,s=.25+z*.8,w=90+z*210;for(let lane=0;lane<3;lane++){if(lane===g.opening)continue;let x=lanes[lane],barY=y;ctx.save();ctx.translate(x,barY);ctx.scale(s,s);ctx.fillStyle="#9b3d48";ctx.shadowColor="#ff5e63";ctx.shadowBlur=12;ctx.fillRect(-48,-8,96,16);ctx.fillStyle="#f2d7ad";for(let k=-3;k<=3;k++)ctx.fillRect(k*14-3,-8,6,16);ctx.restore()}} 
-for(let o of objects){let z=Math.max(.1,Math.min(1.2,(o.y+70)/650)),y=horizon+z*410,s=.3+z*.75,x=lanes[o.lane];ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(o.rot)*.08);let c=o.kind==="green"?"#24d878":o.kind==="gold"?"#f4bd43":"#e8465c";ctx.shadowColor=c;ctx.shadowBlur=24;ctx.fillStyle=c;ctx.fillRect(-24,-20,48,40);ctx.shadowBlur=0;ctx.fillStyle="#fff1d1";ctx.fillRect(-5,-20,10,40);ctx.fillRect(-24,-5,48,10);ctx.fillStyle="#fff4d5";ctx.beginPath();ctx.ellipse(-9,-23,10,6,-.4,0,TAU);ctx.ellipse(9,-23,10,6,.4,0,TAU);ctx.fill();ctx.restore()}
-ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.tilt);if(player.inv>0&&Math.floor(t*18)%2===0)ctx.globalAlpha=.4;ctx.shadowColor="#7cf4ff";ctx.shadowBlur=24;ctx.fillStyle="#c9f7ff";ctx.beginPath();ctx.ellipse(0,0,34,13,0,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#25465b";ctx.fillRect(-19,-8,38,16);ctx.fillStyle="#ffe18a";ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();ctx.strokeStyle="#e4ffff";ctx.lineWidth=4;for(let x of [-38,38]){ctx.beginPath();ctx.moveTo(x*.5,0);ctx.lineTo(x,-12);ctx.stroke();ctx.beginPath();ctx.ellipse(x,-13,18,3,Math.sin(t*22)*.18,0,TAU);ctx.stroke()}ctx.restore();
-for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.globalAlpha=1;
-if(state==="landing"||state==="over")drawLanding();\nif(flash>0&&state==="playing"){ctx.fillStyle="rgba(255,30,55,"+Math.min(.24,flash)+")";ctx.fillRect(0,0,W,H)}
+\nfunction draw(){
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#020615");sky.addColorStop(.55,"#07152d");sky.addColorStop(1,"#090d20");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // arcade starfield and tunnel entry glow
+  for(let i=0;i<90;i++){const x=(i*137)%W,y=(i*83+t*speed*38)%H;ctx.fillStyle=i%3?"#9bdfff":"#ffe9a8";ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,1.5,1.5)}ctx.globalAlpha=1;
+  const core=ctx.createRadialGradient(480,155,8,480,155,420);core.addColorStop(0,"#123d61");core.addColorStop(.55,"#091b36");core.addColorStop(1,"#020615");ctx.fillStyle=core;ctx.fillRect(0,0,W,H);
+  drawTunnel();
+  // Snowy forest glimpses beyond the tunnel sides.
+  for(let i=0;i<9;i++){const z=((i*97+t*speed*100)%600)/600,y=155+z*z*360,sc=.15+z*.72;tree(45+z*85,y,sc,-1);tree(915-z*85,y,sc,1)}
+  // barriers and pickups are drawn in strong perspective within the tunnel
+  for(let g of gates){const z=Math.max(.08,Math.min(1.1,(g.y+130)/670)),y=125+z*410,sc=.25+z*.85;for(let lane=0;lane<3;lane++){if(lane===g.opening)continue;ctx.save();ctx.translate(lanes[lane],y);ctx.scale(sc,sc);ctx.shadowColor="#ff3d65";ctx.shadowBlur=24;ctx.fillStyle="#ff345b";ctx.fillRect(-55,-10,110,20);ctx.fillStyle="#fff0d0";for(let k=-3;k<=3;k++)ctx.fillRect(k*16-3,-10,6,20);ctx.restore()}}
+  for(let o of objects){const z=Math.max(.1,Math.min(1.2,(o.y+70)/650)),y=130+z*400,sc=.32+z*.88,x=lanes[o.lane];ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.rotate(Math.sin(o.rot)*.1);const c=o.kind==="green"?"#24f58b":o.kind==="gold"?"#ffd34e":"#ff365f";ctx.shadowColor=c;ctx.shadowBlur=30;ctx.fillStyle=c;ctx.fillRect(-25,-22,50,44);ctx.shadowBlur=0;ctx.fillStyle="#fff5dc";ctx.fillRect(-6,-22,12,44);ctx.fillRect(-25,-6,50,12);ctx.fillStyle="#fff4cf";ctx.beginPath();ctx.ellipse(-10,-25,11,7,-.4,0,TAU);ctx.ellipse(10,-25,11,7,.4,0,TAU);ctx.fill();ctx.restore()}
+  // player drone with thruster glow, rotor arms and navigation lamps
+  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.tilt);if(player.inv>0&&Math.floor(t*18)%2===0)ctx.globalAlpha=.4;
+  const flame=ctx.createLinearGradient(0,5,0,65);flame.addColorStop(0,"#b8ffffaa");flame.addColorStop(1,"#36cfff00");ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(0,70+Math.sin(t*35)*8);ctx.lineTo(13,8);ctx.fill();
+  ctx.shadowColor="#59edff";ctx.shadowBlur=32;ctx.fillStyle="#d9fbff";ctx.beginPath();ctx.ellipse(0,0,38,15,0,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#18364e";ctx.fillRect(-20,-9,40,18);ctx.fillStyle="#ffe88b";ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();
+  for(let x of [-39,39]){ctx.strokeStyle="#eaffff";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x*.5,0);ctx.lineTo(x,-13);ctx.stroke();ctx.strokeStyle="#6cf4ff";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,-14,19,4,Math.sin(t*25)*.15,0,TAU);ctx.stroke();ctx.fillStyle=x<0?"#ff4e82":"#4df7ff";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x,-14,4,0,TAU);ctx.fill()}ctx.restore();
+  for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.globalAlpha=1;
+  // arcade scanlines and edge vignette
+  ctx.fillStyle="rgba(0,0,0,.12)";for(let y=0;y<H;y+=5)ctx.fillRect(0,y,W,1);
+  const vg=ctx.createRadialGradient(480,270,140,480,270,590);vg.addColorStop(0,"#00000000");vg.addColorStop(1,"#00091499");ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  if(state==="landing"||state==="over")drawLanding();
+  if(flash>0&&state==="playing"){ctx.fillStyle="rgba(255,30,55,"+Math.min(.24,flash)+")";ctx.fillRect(0,0,W,H)}
 }
 function frame(now){let dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}
 makeInitial();function makeInitial(){draw();requestAnimationFrame(frame)}last=performance.now();
