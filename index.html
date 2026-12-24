@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#07152b">
+  <meta name="description" content="A cozy Christmas-night drone arcade game. Fly through falling snow and collect glowing ornaments beneath the moon.">
+  <title>Moonlit Ornament Run</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Moonlit Ornament Run home"><span class="brand-mark">✦</span> WINTER ARCADE</a>
+      <span class="season">A CHRISTMAS NIGHT FLIGHT</span>
+    </header>
+    <section class="game-card" aria-label="Game">
+      <div class="hud">
+        <div><span class="hud-label">SCORE</span><strong id="score">00000</strong></div>
+        <div class="hud-center"><span class="hud-label">ORNAMENTS</span><strong id="gifts">0</strong></div>
+        <div class="hud-right"><span class="hud-label">BEST</span><strong id="best">00000</strong></div>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Drone flying through a snowy Christmas night. Use arrow keys or drag to steer."></canvas>
+        <div class="overlay" id="overlay">
+          <div class="intro-panel">
+            <div class="eyebrow">✧ NORTH POLE AIRSPACE ✧</div>
+            <h1>Moonlit<br><em>Ornament Run</em></h1>
+            <p>Take the little drone on a Christmas-night flight. Collect the glowing baubles and keep clear of the frosty hazards.</p>
+            <button id="start" class="primary">START FLIGHT <span>→</span></button>
+            <div class="hint">TOUCH / DRAG TO STEER &nbsp; · &nbsp; ARROW KEYS OR A / D</div>
+          </div>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+      <footer class="controls">
+        <span><kbd>←</kbd><kbd>→</kbd> STEER</span>
+        <span class="control-note">Collect ornaments · Avoid ice crystals · Chase your best score</span>
+        <button id="sound" class="sound-btn" aria-label="Toggle sound" title="Toggle sound">♫ SOUND ON</button>
+      </footer>
+    </section>
+    <footer class="page-foot">MADE FOR A LITTLE CHRISTMAS MAGIC <span>✧</span> NO DOWNLOAD REQUIRED</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
