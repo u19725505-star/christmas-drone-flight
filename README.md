@@ -4,15 +4,15 @@
 ![Moonlit Vortex Run — animated neon tunnel and drone hero](assets/moonlit-hero.svg)
 
 <p align="center">
-  <strong>High-speed flight · Perspective tunnel · Winter arcade atmosphere</strong>
+  <strong>THE CHRISTMAS DRONE-FLIGHT ARCADE · NEON TUNNEL RUN · ONE-TOUCH GAMEPLAY</strong><br/>
+  <em>Navigate the winter. Collect the light. Complete the flight.</em>
 </p>
 
 <p align="center">
-  <a href="https://u19725505-star.github.io/christmas-drone-flight/">Play the game</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/u19725505-star/christmas-drone-flight">Source repository</a>
-  &nbsp;·&nbsp;
-  <a href="LICENSE">Proprietary notice</a>
+  <a href="https://u19725505-star.github.io/christmas-drone-flight/"><img src="https://img.shields.io/badge/PLAY_NOW-LIVE_ARCADE-00B8D9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Play Moonlit Vortex Run live" /></a>
+  <a href="https://github.com/u19725505-star/christmas-drone-flight"><img src="https://img.shields.io/badge/EXPLORE-SOURCE_REPOSITORY-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="Explore source repository" /></a>
+  <a href="https://github.com/u19725505-star/christmas-drone-flight#table-of-contents"><img src="https://img.shields.io/badge/READ-PROJECT_DOCUMENTATION-7C3AED?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read project documentation" /></a>
+  <a href="https://github.com/u19725505-star/christmas-drone-flight/blob/main/LICENSE"><img src="https://img.shields.io/badge/VIEW-COPYRIGHT_NOTICE-B91C1C?style=for-the-badge&logo=creativecommons&logoColor=white" alt="View copyright and permissions" /></a>
 </p>
 
 ---
