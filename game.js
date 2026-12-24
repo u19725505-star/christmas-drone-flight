@@ -58,6 +58,56 @@ function drawTunnel(){
   for(let lane=0;lane<3;lane++){const x=lanes[lane];ctx.save();ctx.strokeStyle=lane===1?"#fff0a0":"#45eaff";ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(480+(x-480)*.06,125);ctx.lineTo(x+(x-480)*.28,540);ctx.stroke();ctx.restore()}
   for(let i=0;i<15;i++){const z=((i/15+t*speed*.62)%1),y=130+z*390,w=25+z*260;ctx.save();ctx.globalAlpha=.18+z*.5;ctx.strokeStyle=i%2?"#ff6ac3":"#65f5ff";ctx.lineWidth=2+z*2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(480-w,y);ctx.lineTo(480,y+12+z*18);ctx.lineTo(480+w,y);ctx.stroke();ctx.restore()}
 }
+
+function drawMoonSnow(){
+  // Large moon behind the distant tunnel mouth.
+  const moon=ctx.createRadialGradient(142,78,8,142,78,86);
+  moon.addColorStop(0,"#fffde8");moon.addColorStop(.58,"#dcecff");moon.addColorStop(1,"#9bbde0");
+  ctx.save();ctx.shadowColor="#b8dfff";ctx.shadowBlur=42;ctx.fillStyle=moon;ctx.beginPath();ctx.arc(142,78,43,0,TAU);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="rgba(110,145,180,.20)";for(const c of [[126,67,8],[154,91,11],[160,57,5],[132,101,4]]){ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,TAU);ctx.fill()}ctx.restore();
+  // Continuous layered snowfall, drifting toward the cockpit.
+  for(let i=0;i<125;i++){const x=(i*173.7+Math.sin(t*.7+i)*17+W)%W,y=((i*91.3+t*(35+(i%7)*12))%H);const r=.7+(i%4)*.48;
+    ctx.globalAlpha=.28+(i%5)*.12;ctx.fillStyle="#e9f7ff";ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+  ctx.globalAlpha=1;
+}
+function drawRoadAndElves(){
+  // A snow-dusted three-lane road converges at the horizon like a coaster track.
+  const vanishX=480,vanishY=145;
+  ctx.save();
+  const road=ctx.createLinearGradient(0,vanishY,0,H);road.addColorStop(0,"#172d43");road.addColorStop(.45,"#14283c");road.addColorStop(1,"#26384a");
+  ctx.fillStyle=road;ctx.beginPath();ctx.moveTo(466,vanishY);ctx.lineTo(494,vanishY);ctx.lineTo(900,H);ctx.lineTo(60,H);ctx.closePath();ctx.fill();
+  // Raised snowy shoulders and guard rails.
+  for(const side of [-1,1]){ctx.strokeStyle="#c9efff";ctx.globalAlpha=.8;ctx.lineWidth=5;ctx.shadowColor="#7ceaff";ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(vanishX+side*13,vanishY+3);ctx.lineTo(vanishX+side*430,H);ctx.stroke();
+    ctx.strokeStyle="#ff6fc2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(vanishX+side*18,vanishY+3);ctx.lineTo(vanishX+side*450,H);ctx.stroke()}
+  ctx.shadowBlur=0;ctx.globalAlpha=.7;
+  for(let lane=1;lane<=2;lane++){const x=vanishX+(lane-1)*2;ctx.strokeStyle="#d8f7ff";ctx.lineWidth=2;ctx.setLineDash([18,22]);ctx.lineDashOffset=-(t*95);ctx.beginPath();ctx.moveTo(x,vanishY);ctx.lineTo(x+(lane===1?-110:110),H);ctx.stroke()}ctx.setLineDash([]);
+  // Moving roadside lamps establish depth and roller-coaster speed.
+  for(let i=0;i<11;i++){const z=((i/11+t*speed*.24)%1),y=vanishY+z*z*400,spread=18+z*430,sz=2+z*5;
+    for(const side of [-1,1]){const x=vanishX+side*spread;ctx.fillStyle=i%2?"#8ef7ff":"#ffe4a0";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10+z*15;ctx.beginPath();ctx.arc(x,y,sz,0,TAU);ctx.fill();ctx.fillStyle="#d8efff";ctx.fillRect(x-1,y+sz,2,18*z)}}
+  ctx.restore();
+  // Little North Pole elves walking along the snowy sidewalks.
+  for(let i=0;i<7;i++){const z=((i/7+t*speed*.10)%1),y=190+z*z*335,scale=.18+z*.72;
+    for(const side of [-1,1]){const x=480+side*(38+z*390);drawElf(x,y,scale,t*4+i*2.3,side)}}
+}
+function drawElf(x,y,s,phase,side){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);const step=Math.sin(phase)*7;
+  // Boots and swinging legs.
+  ctx.strokeStyle="#172437";ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(-7+step,-15);ctx.moveTo(5,2);ctx.lineTo(7-step,-15);ctx.stroke();
+  ctx.fillStyle="#211d2c";ctx.fillRect(-14+step,-17,12,6);ctx.fillRect(4-step,-17,12,6);
+  // Green coat, bright belt, and swinging arms.
+  ctx.fillStyle="#0b9b60";ctx.beginPath();ctx.roundRect(-13,-43,26,31,6);ctx.fill();
+  ctx.fillStyle="#f5d16d";ctx.fillRect(-13,-29,26,5);ctx.fillStyle="#d84c59";ctx.fillRect(-3,-30,7,7);
+  ctx.strokeStyle="#f3c9a5";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-10,-39);ctx.lineTo(-17+step*.5,-26);ctx.moveTo(10,-39);ctx.lineTo(17-step*.5,-27);ctx.stroke();
+  // Face, ears, and classic pointed red hat.
+  ctx.fillStyle="#f2c69e";ctx.beginPath();ctx.arc(0,-51,11,0,TAU);ctx.fill();
+  ctx.fillStyle="#fff0d8";ctx.beginPath();ctx.arc(0,-46,6,0,Math.PI);ctx.fill();
+  ctx.fillStyle="#c92e48";ctx.beginPath();ctx.moveTo(-12,-58);ctx.lineTo(4,-83);ctx.lineTo(12,-57);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff2db";ctx.beginPath();ctx.arc(4,-82,4,0,TAU);ctx.fill();ctx.fillRect(-13,-60,26,5);
+  ctx.fillStyle="#1a2635";ctx.beginPath();ctx.arc(-4,-52,1.4,0,TAU);ctx.arc(4,-52,1.4,0,TAU);ctx.fill();
+  ctx.restore();
+}
+
 function drawLanding(){
   const p=Math.min(1,landTimer/5.8),ease=p*p*(3-2*p);
   ctx.fillStyle="#071326";ctx.fillRect(0,0,W,H);
@@ -88,7 +138,9 @@ function draw(){
   // arcade starfield and tunnel entry glow
   for(let i=0;i<90;i++){const x=(i*137)%W,y=(i*83+t*speed*38)%H;ctx.fillStyle=i%3?"#9bdfff":"#ffe9a8";ctx.globalAlpha=.25+(i%5)*.12;ctx.fillRect(x,y,1.5,1.5)}ctx.globalAlpha=1;
   const core=ctx.createRadialGradient(480,155,8,480,155,420);core.addColorStop(0,"#123d61");core.addColorStop(.55,"#091b36");core.addColorStop(1,"#020615");ctx.fillStyle=core;ctx.fillRect(0,0,W,H);
+  drawMoonSnow();
   drawTunnel();
+  drawRoadAndElves();
   // Snowy forest glimpses beyond the tunnel sides.
   for(let i=0;i<9;i++){const z=((i*97+t*speed*100)%600)/600,y=155+z*z*360,sc=.15+z*.72;tree(45+z*85,y,sc,-1);tree(915-z*85,y,sc,1)}
   // barriers and pickups are drawn in strong perspective within the tunnel
@@ -100,6 +152,8 @@ function draw(){
   ctx.shadowColor="#59edff";ctx.shadowBlur=32;ctx.fillStyle="#d9fbff";ctx.beginPath();ctx.ellipse(0,0,38,15,0,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#18364e";ctx.fillRect(-20,-9,40,18);ctx.fillStyle="#ffe88b";ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();
   for(let x of [-39,39]){ctx.strokeStyle="#eaffff";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x*.5,0);ctx.lineTo(x,-13);ctx.stroke();ctx.strokeStyle="#6cf4ff";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,-14,19,4,Math.sin(t*25)*.15,0,TAU);ctx.stroke();ctx.fillStyle=x<0?"#ff4e82":"#4df7ff";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x,-14,4,0,TAU);ctx.fill()}ctx.restore();
   for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.globalAlpha=1;
+  // Foreground flakes create a layered, close-to-camera snowfall.
+  for(let i=0;i<34;i++){const x=(i*281+t*(75+i%5*14))%W,y=(i*127+t*(95+i%4*18))%H;ctx.globalAlpha=.4;ctx.fillStyle="#f4fbff";ctx.beginPath();ctx.arc(x,y,1.1+(i%3),0,TAU);ctx.fill()}ctx.globalAlpha=1;
   // arcade scanlines and edge vignette
   ctx.fillStyle="rgba(0,0,0,.12)";for(let y=0;y<H;y+=5)ctx.fillRect(0,y,W,1);
   const vg=ctx.createRadialGradient(480,270,140,480,270,590);vg.addColorStop(0,"#00000000");vg.addColorStop(1,"#00091499");ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
