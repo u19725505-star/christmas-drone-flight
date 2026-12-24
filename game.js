@@ -29,7 +29,7 @@ function burst(x,y,color,n=28){for(let i=0;i<n;i++){let a=rand(0,TAU),v=rand(80,
 function reset(){t=0;landTimer=0;score=0;giftsCollected=0;speed=1;spawn=.45;objects=[];gates=[];particles=[];flash=0;playerLane=1;player={x:480,y:414,tilt:0,inv:0};$("score").textContent="000000";$("gifts").textContent="0"}
 function start(){unlockAudio();playFX("start");name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;reset();scoreSaved=false;state="playing";$("overlay").classList.add("hidden");$("endPanel").classList.add("hidden");$("stepName").classList.remove("hidden");$("stepFlight").classList.add("hidden");last=performance.now()}
 function finish(){if(state!=="playing"||scoreSaved)return;state="landing";landTimer=0;$("finalScore").textContent=Math.floor(score).toLocaleString();toast("HOME STRETCH · LANDING SEQUENCE","#ffe3a4");playFX("landing")}
-$("nextStep").addEventListener("click",()=>{name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;$("stepName").classList.add("hidden");$("stepFlight").classList.remove("hidden")});$("backStep").addEventListener("click",()=>{$("stepFlight").classList.add("hidden");$("stepName").classList.remove("hidden")});$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{state="ready";reset();$("endPanel").classList.add("hidden");$("overlay").classList.remove("hidden");$("stepName").classList.remove("hidden");$("stepFlight").classList.add("hidden");$("playerName").value=name;$("rankMessage").textContent="READY FOR YOUR NEXT FLIGHT?";last=performance.now()});
+$("nextStep").addEventListener("click",()=>{name=($("playerName").value.trim()||"Pilot").slice(0,16);$("playerName").value=name;$("stepName").classList.add("hidden");$("stepFlight").classList.remove("hidden")});$("backStep").addEventListener("click",()=>{$("stepFlight").classList.add("hidden");$("stepName").classList.remove("hidden")});$("start").addEventListener("click",start);$("again").addEventListener("click",()=>{window.location.reload()});
 $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"♫ SOUND ON":"♫ SOUND OFF";if(soundOn){unlockAudio();playFX("start")}});
 function saveScore(){if(scoreSaved)return;scoreSaved=true;let rows=stored();rows.push({name,score:Math.floor(score),date:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score);rows=rows.slice(0,10);storage.set("moonlit-leaderboard",JSON.stringify(rows));leaderboard=rows;renderBoard();$("rankMessage").textContent=rows.findIndex(x=>x.name===name&&x.score===Math.floor(score))===0?"YOU'RE THE NEW LOCAL CHAMPION!":"SCORE SAVED ON THIS DEVICE";submitOnline();}
 // Optional Supabase REST integration: configure these two values to enable a shared online leaderboard.
@@ -56,23 +56,34 @@ if(t>95)finish();
 function tree(x,y,s,side){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle="#071b1c";ctx.fillRect(-5,0,10,42);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,-100+k*24);ctx.lineTo(-42+k*7,-25+k*24);ctx.lineTo(42-k*7,-25+k*24);ctx.closePath();ctx.fillStyle=["#0c4034","#10533e","#0a342e","#0b4738"][k];ctx.fill()}for(let k=0;k<5;k++){ctx.fillStyle=k%2?"#ffdb74":"#ff536e";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(Math.sin(t*2+k*5)*20,-70+k*18,3,0,TAU);ctx.fill()}ctx.restore()}
 
 function drawTunnel(){
-  const pulse=.7+.3*Math.sin(t*7),cx=480+Math.sin(t*.48)*64+Math.sin(t*1.13)*18,cy=112+Math.sin(t*.72)*9;
-  // Tunnel shell: large receding neon frames make the route unmistakable.
-  for(let i=8;i>=0;i--){
-    const z=((i/9+t*speed*.20)%1),w=90+z*470,h=48+z*300,y=cy+z*405;
-    ctx.save();ctx.lineJoin="round";ctx.shadowBlur=22;ctx.shadowColor=i%2?"#20eaff":"#ff3e9d";
-    ctx.strokeStyle=i%2?"rgba(50,238,255,"+(.35+.55*pulse)+")":"rgba(255,65,160,"+(.35+.5*pulse)+")";
-    ctx.lineWidth=2+z*5;ctx.beginPath();ctx.moveTo(cx-w,y-h*.36);ctx.lineTo(cx-w,y+h*.55);ctx.quadraticCurveTo(cx,y+h*1.04,cx+w,y+h*.55);ctx.lineTo(cx+w,y-h*.36);ctx.quadraticCurveTo(cx,y-h*.9,cx-w,y-h*.36);ctx.stroke();
-    // Repeating bright LED bulbs around every tunnel rib.
-    for(let k=0;k<28;k++){const a=k/28*TAU;const px=cx+Math.cos(a)*w,py=y+Math.sin(a)*h*.72;
-      ctx.fillStyle=k%4===0?"#fff5bd":i%2?"#48f3ff":"#ff62bc";ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px,py,1.5+z*2.2,0,TAU);ctx.fill()}
+  // Strong pseudo-3D roller-coaster tunnel: the camera follows a twisting,
+  // banking spline. Near ribs expand rapidly toward the cockpit.
+  const horizon=128,bank=Math.sin(t*.62)*.13+Math.sin(t*1.17)*.045;
+  const curve=(z)=>Math.sin(t*.46+z*2.4)*72+Math.sin(t*.91+z*4.1)*24;
+  const pulse=.72+.28*Math.sin(t*8);
+  for(let i=13;i>=0;i--){
+    const z=((i/14+t*speed*.34)%1);
+    const scale=.16+z*1.48;
+    const cx=480+curve(z)-curve(0)*.18;
+    const rx=75+scale*265, ry=36+scale*172;
+    ctx.save();ctx.translate(cx,horizon+z*380);ctx.rotate(bank*(.25+z));
+    ctx.lineWidth=1.4+z*5.4;ctx.strokeStyle=i%2?"rgba(58,238,255,"+(.36+.5*pulse)+")":"rgba(255,65,165,"+(.34+.5*pulse)+")";
+    ctx.shadowColor=i%2?"#31eaff":"#ff3caa";ctx.shadowBlur=13+z*23;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,TAU);ctx.stroke();
+    // Structural cross braces around the tunnel wall.
+    ctx.globalAlpha=.28+.55*z;ctx.lineWidth=1+z*2;ctx.beginPath();
+    ctx.moveTo(-rx*.78,-ry*.62);ctx.lineTo(rx*.78,ry*.62);
+    ctx.moveTo(rx*.78,-ry*.62);ctx.lineTo(-rx*.78,ry*.62);ctx.stroke();
+    for(let k=0;k<36;k++){const a=k/36*TAU,px=Math.cos(a)*rx,py=Math.sin(a)*ry;
+      ctx.globalAlpha=.55+.4*Math.sin(t*9+k);ctx.fillStyle=k%3===0?"#fff1b2":(i%2?"#5df5ff":"#ff70c7");
+      ctx.shadowBlur=8+z*17;ctx.beginPath();ctx.arc(px,py,1.1+z*2.5,0,TAU);ctx.fill()}
     ctx.restore();
   }
-  // Three lane guides and fast-moving floor chevrons.
-  for(let lane=0;lane<3;lane++){const x=lanes[lane];ctx.save();ctx.strokeStyle=lane===1?"#fff0a0":"#45eaff";ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(480+(x-480)*.06,125);ctx.lineTo(x+(x-480)*.28,540);ctx.stroke();ctx.restore()}
-  for(let i=0;i<15;i++){const z=((i/15+t*speed*.62)%1),y=130+z*390,w=25+z*260;ctx.save();ctx.globalAlpha=.18+z*.5;ctx.strokeStyle=i%2?"#ff6ac3":"#65f5ff";ctx.lineWidth=2+z*2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(480-w,y);ctx.lineTo(480,y+12+z*18);ctx.lineTo(480+w,y);ctx.stroke();ctx.restore()}
+  // The track rails twist with the same camera path, selling banking and drops.
+  for(let side of [-1,1]){ctx.save();ctx.beginPath();for(let j=0;j<=28;j++){const z=j/28,cx=480+curve(z)-curve(0)*.18,spread=10+z*405,y=horizon+z*410+(Math.sin(t*.8+z*5)*z*18);const x=cx+side*spread*Math.cos(bank*z);if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=side<0?"#ff70c7":"#68f5ff";ctx.lineWidth=3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.stroke();ctx.restore()}
+  // Speed streaks race from the vanishing point to the cockpit.
+  for(let i=0;i<24;i++){const z=((i/24+t*speed*.8)%1),cx=480+curve(z)-curve(0)*.18,y=horizon+z*390,w=8+z*190;ctx.save();ctx.globalAlpha=.12+z*.42;ctx.strokeStyle=i%2?"#ff70c7":"#72f5ff";ctx.lineWidth=1+z*2;ctx.beginPath();ctx.moveTo(cx-w,y-5-z*15);ctx.lineTo(cx+w,y+5+z*15);ctx.stroke();ctx.restore()}
 }
-
 function drawMoonSnow(){
   // Large moon behind the distant tunnel mouth.
   const moon=ctx.createRadialGradient(142,78,8,142,78,86);
