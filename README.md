@@ -58,7 +58,6 @@ The project follows five guiding objectives:
 4. **Progression with a defined endpoint.** Flight intensity increases during a run, which culminates in a landing sequence rather than an indefinitely continuing session.
 5. **Accessible distribution.** The game uses a static web stack and can be hosted through GitHub Pages without a paid runtime or build service.
 
-![Animated flight tunnel section header](assets/moonlit-flight.svg)
 
 ## Gameplay Overview
 
@@ -118,7 +117,6 @@ The visual direction combines an illuminated tunnel, evergreen scenery, snowfall
 
 The game uses browser audio synthesis to provide event-driven sound effects, including startup and flight feedback, collectible cues, lane movement, collisions, gate passage, and landing. Actual playback behavior can vary by browser and device, particularly where audio must be initiated by a user gesture.
 
-![Animated engineering section header](assets/moonlit-engineering.svg)
 
 ## Technical Architecture
 
@@ -243,7 +241,6 @@ Until this configuration is completed and tested, the local leaderboard remains 
 - Performance and audio behavior may differ across devices and browsers.
 - The visual tunnel is a Canvas-based perspective effect, not a full 3D simulation.
 
-![Animated landing and release section header](assets/moonlit-landing.svg)
 
 ## Project Scope and Future Development
 
