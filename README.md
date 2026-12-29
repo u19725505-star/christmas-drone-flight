@@ -1,8 +1,6 @@
 # MOONLIT VORTEX RUN
 ### A Christmas Drone-Flight Arcade Experience
 
-![Moonlit Vortex Run — animated neon tunnel and drone hero](assets/moonlit-hero.svg)
-
 <p align="center">
   <strong>THE CHRISTMAS DRONE-FLIGHT ARCADE · NEON TUNNEL RUN · ONE-TOUCH GAMEPLAY</strong><br/>
   <em>Navigate the winter. Collect the light. Complete the flight.</em>
